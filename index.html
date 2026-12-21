@@ -334,6 +334,7 @@ header,main{position:relative;z-index:1}
 </main>
 
 <script>
+const SHEET_URL = ""; // isi dengan URL Web App Google Apps Script
 const KEY = "jadwalPelayanan.v1";
 let data = JSON.parse(localStorage.getItem(KEY) || "[]");
 let editId = null;
@@ -343,7 +344,7 @@ const $ = id => document.getElementById(id);
 function esc(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); pushServer("jadwal", data); }
 function fmtDate(iso){
   return new Date(iso + "T00:00:00").toLocaleDateString("id-ID", {
     weekday:"long", day:"numeric", month:"long", year:"numeric"
@@ -468,7 +469,7 @@ let agenda = JSON.parse(localStorage.getItem(AG_KEY) || "[]")
   .map(d => d.mulai ? d : { ...d, mulai: d.tanggal + "T00:00", berakhir: d.tanggal + "T23:59" });
 let agEditId = null;
 
-function agSave(){ localStorage.setItem(AG_KEY, JSON.stringify(agenda)); }
+function agSave(){ localStorage.setItem(AG_KEY, JSON.stringify(agenda)); pushServer("agenda", agenda); }
 
 function fmtDateTime(iso){
   return new Date(iso).toLocaleString("id-ID", {
@@ -578,6 +579,40 @@ function agDel(id){
 
 render();
 agRender();
+
+function pushServer(sheet, items){
+  if(!SHEET_URL) return;
+  fetch(SHEET_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ sheet: sheet, items: items })
+  }).catch(err => console.warn("Gagal menyimpan ke Google Sheets:", err));
+}
+
+async function syncFromServer(){
+  if(!SHEET_URL) return;
+  try{
+    const res = await fetch(SHEET_URL);
+    const j = await res.json();
+    const serverJadwal = j.jadwal || [];
+    const serverAgenda = j.agenda || [];
+
+    if(serverJadwal.length === 0 && data.length > 0){ pushServer("jadwal", data); }
+    else { data = serverJadwal; }
+
+    if(serverAgenda.length === 0 && agenda.length > 0){ pushServer("agenda", agenda); }
+    else { agenda = serverAgenda; }
+
+    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(AG_KEY, JSON.stringify(agenda));
+    render();
+    agRender();
+  }catch(err){
+    console.warn("Sinkronisasi gagal, memakai data lokal.", err);
+  }
+}
+
+syncFromServer();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
