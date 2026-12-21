@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadwal Pelayanan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#15151a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f5f3ef;--card:#fff;--ink:#2b2b2b;--muted:#6b6b6b;--accent:#7a4e2d;--line:#e4dfd7}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--accent);color:#fff;padding:24px 20px}
+header h1{margin:0;font-size:1.5rem}
+header p{margin:4px 0 0;opacity:.85;font-size:.9rem}
+main{max-width:900px;margin:0 auto;padding:20px}
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px}
+.form-card h2{margin:0 0 12px;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button{padding:10px 16px;border:0;border-radius:8px;cursor:pointer;font:inherit;background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button.danger{background:#b3261e}
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.toolbar select{width:auto}
+.item{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:16px;margin-bottom:12px;display:grid;grid-template-columns:96px 1fr auto;gap:16px;align-items:start}
+.year{background:var(--accent);color:#fff;border-radius:10px;text-align:center;padding:10px 6px}
+.year b{display:block;font-size:1.4rem}
+.year span{font-size:.75rem;opacity:.85}
+.tema{font-size:1.05rem;font-weight:600;margin:0 0 6px}
+.meta{font-size:.9rem;color:var(--muted);line-height:1.7}
+.item .btns{display:flex;flex-direction:column;gap:6px}
+.item .btns button{padding:6px 10px;font-size:.85rem}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+.rekap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.rekap div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.rekap b{display:block;font-size:1.4rem}
+.rekap small{color:var(--muted)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;color:#fff;margin-top:4px}
+.b-sudah{background:#2e7d32}
+.b-sedang{background:#e0a100}
+.b-akan{background:#1565c0}
+@media(max-width:600px){
+  .rekap{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .item{grid-template-columns:72px 1fr}
+  .item .btns{grid-column:1/-1;flex-direction:row}
+}
+@media print{
+  header .noprint,.form-card,.toolbar .noprint,.item .btns{display:none!important}
+  body{background:#fff}
+  .item{break-inside:avoid;box-shadow:none}
+}
+</style>
+<style>
+/* ===== Tampilan baru ===== */
+:root{--accent:#7a4e2d;--accent2:#c08a4b;--ink:#2a211b;--muted:#7a6e64;--line:#eadfd3}
+body{
+  background:linear-gradient(180deg,#f3ebe0 0%,#faf7f2 360px);
+  font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh
+}
+header{
+  background:linear-gradient(135deg,#4e311c 0%,#7a4e2d 55%,#b07a43 100%);
+  padding:44px 24px 40px;position:relative;overflow:hidden;
+  border-radius:0 0 28px 28px;box-shadow:0 14px 34px rgba(78,49,28,.28);text-align:center
+}
+header::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.08);top:-130px;right:-90px}
+header::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.06);bottom:-120px;left:-70px}
+header h1{font-size:clamp(1.4rem,3.6vw,2.1rem);font-weight:800;letter-spacing:.2px;position:relative;z-index:1;margin:0}
+header p{position:relative;z-index:1;font-size:.95rem;opacity:.9;margin-top:8px}
+main{max-width:960px;padding:28px 20px 60px}
+.form-card{
+  border:none;border-radius:18px;padding:24px;background:#fff;position:relative;overflow:hidden;
+  box-shadow:0 10px 28px rgba(78,49,28,.08)
+}
+.form-card::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.form-card h2{font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:16px}
+label{font-size:.78rem;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input,select{
+  border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fffdfb;
+  transition:border-color .2s,box-shadow .2s;color:var(--ink)
+}
+input:focus,select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 4px rgba(192,138,75,.18)}
+.grid{gap:16px}
+button{
+  border-radius:12px;padding:11px 20px;font-weight:600;letter-spacing:.2px;border:0;
+  background:linear-gradient(135deg,var(--accent),#9a6336);color:#fff;
+  box-shadow:0 6px 14px rgba(122,78,45,.25);transition:transform .15s,box-shadow .2s
+}
+button:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(122,78,45,.3)}
+button:active{transform:translateY(0)}
+button.ghost{background:#fff;color:var(--accent);box-shadow:none;border:1.5px solid var(--accent)}
+button.ghost:hover{background:#fbf5ee}
+button.danger{background:linear-gradient(135deg,#c62828,#e53935);box-shadow:0 6px 14px rgba(198,40,40,.2)}
+.toolbar{margin:8px 0 18px}
+.toolbar select{border-radius:12px;background:#fff}
+.toolbar label{margin:0}
+.rekap{gap:12px;margin-bottom:18px}
+.rekap div{
+  background:#fff;border:none;border-top:4px solid var(--accent);border-radius:16px;padding:16px 10px;
+  box-shadow:0 6px 18px rgba(78,49,28,.07)
+}
+.rekap div:nth-child(2){border-top-color:#2e7d32}
+.rekap div:nth-child(3){border-top-color:#e0a100}
+.rekap div:nth-child(4){border-top-color:#1565c0}
+.rekap b{font-size:1.7rem;font-weight:800;color:var(--ink)}
+.rekap small{font-size:.75rem;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.item{
+  background:#fff;border:none;border-radius:18px;padding:18px;
+  box-shadow:0 8px 22px rgba(78,49,28,.08);transition:transform .2s,box-shadow .2s;
+  grid-template-columns:104px 1fr auto
+}
+.item:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(78,49,28,.14)}
+.year{
+  background:linear-gradient(160deg,var(--accent),#b07a43);border-radius:14px;padding:14px 6px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)
+}
+.year b{font-size:1.5rem;font-weight:800}
+.year span{font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;font-weight:600;opacity:.9}
+.tema{font-size:1.12rem;font-weight:700;color:var(--ink);margin:0 0 8px;line-height:1.35}
+.meta{font-size:.9rem;color:#5d5249;line-height:1.8}
+.badge{padding:4px 12px;font-size:.74rem;font-weight:700;letter-spacing:.3px;box-shadow:0 3px 8px rgba(0,0,0,.12);margin-top:8px}
+.item .btns button{border-radius:10px;padding:7px 12px;font-size:.82rem}
+.empty{background:#fff;border:2px dashed var(--line);border-radius:18px;padding:36px 16px;color:var(--muted)}
+@media(max-width:600px){
+  header{border-radius:0 0 22px 22px;padding:34px 18px}
+  .item{grid-template-columns:76px 1fr;gap:12px;padding:14px}
+  .year b{font-size:1.2rem}
+  .rekap{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+  header{box-shadow:none;border-radius:0}
+  body{background:#fff}
+  .item{box-shadow:none}
+}
+</style>
+<style>
+/* ===== Latar belakang ala gsjaelroi.org ===== */
+body{
+  background:
+    linear-gradient(rgba(243,235,224,.9),rgba(250,247,242,.95)),
+    url("https://www.gsjaelroi.org/assets/static-img/og-img.jpg") center / cover fixed no-repeat,
+    #f3ebe0;
+}
+</style>
+<style>
+/* ===== Tema gelap merah, mengikuti tampilan aplikasi GSJA El-Roi ===== */
+:root{
+  --bg:#0f0f11; --panel:#17171b; --card:#1b1b20; --field:#111114;
+  --line:#2a2a31; --ink:#f3f3f5; --muted:#9a9aa4; --red:#c8473f; --red2:#8e2b27;
+  --accent:#c8473f; --accent2:#e0605a;
+}
+body{
+  background:radial-gradient(900px 500px at 85% -10%,rgba(200,71,63,.16),transparent 60%),var(--bg);
+  color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  letter-spacing:.1px
+}
+header{
+  background:#15151a;border-radius:0;box-shadow:none;text-align:left;
+  padding:22px 20px 20px;border-bottom:1px solid var(--line);position:relative
+}
+header::before,header::after{display:none}
+header::after{display:block;content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--red)}
+header h1{font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;color:#fff;letter-spacing:.2px}
+header p{color:var(--muted);font-size:.9rem;opacity:1;margin-top:6px;text-transform:uppercase;letter-spacing:2px;font-size:.75rem}
+main{max-width:960px;padding:26px 18px 60px}
+.form-card{background:var(--panel);border:1px solid var(--line);box-shadow:none;border-radius:18px}
+.form-card::before{background:var(--red);height:3px}
+.form-card h2{color:var(--ink);font-size:1.05rem;letter-spacing:2.2px;text-transform:uppercase;font-weight:800}
+label{color:var(--muted);font-size:.72rem;letter-spacing:1.6px}
+input,select{background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px;color-scheme:dark}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,71,63,.25)}
+input::placeholder{color:#63636c}
+select option{background:#1b1b20;color:var(--ink)}
+button{background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 8px 20px rgba(200,71,63,.28);border-radius:999px;padding:11px 22px;letter-spacing:.3px}
+button:hover{box-shadow:0 10px 24px rgba(200,71,63,.4)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #3a3a42;box-shadow:none}
+button.ghost:hover{background:#1f1f25;border-color:var(--red);color:#fff}
+button.danger{background:transparent;color:#ff7a72;border:1px solid #5a2a28;box-shadow:none}
+button.danger:hover{background:#2a1716}
+.toolbar label{color:var(--muted)}
+.toolbar select{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.rekap div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);box-shadow:none;border-radius:14px}
+.rekap div:nth-child(2){border-top-color:#3fa76a}
+.rekap div:nth-child(3){border-top-color:#d9a72e}
+.rekap div:nth-child(4){border-top-color:#4a8fe0}
+.rekap b{color:#fff}
+.rekap small{color:var(--muted)}
+.item{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:18px}
+.item:hover{box-shadow:0 12px 26px rgba(0,0,0,.4);border-color:#3a3a42}
+.year{background:linear-gradient(150deg,var(--red),var(--red2));box-shadow:none;border-radius:14px}
+.year b{color:#fff}
+.year span{color:rgba(255,255,255,.85)}
+.tema{color:#fff;font-weight:800}
+.meta{color:var(--muted)}
+.badge{box-shadow:none}
+.item .btns button{border-radius:999px}
+.empty{background:var(--panel);border:1px dashed #3a3a42;color:var(--muted)}
+@media(max-width:600px){
+  .rekap{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+  body{background:#fff;color:#000}
+  header{background:#fff;border-bottom:1px solid #ccc}
+  header h1,.tema,.rekap b{color:#000}
+  .item,.rekap div,.form-card{background:#fff;color:#000;border-color:#ccc}
+  .meta,.rekap small{color:#333}
+  .year{background:#7a2420}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jadwal Pelayanan dan Kegiatan Gani Wiyono</h1>
+  <p>Catat tahun, tanggal, tempat pelayanan, dan tema seminar/khotbah</p>
+</header>
+
+<main>
+  <section class="form-card">
+    <h2 id="formTitle">Tambah Jadwal</h2>
+    <form id="form">
+      <div class="grid">
+        <div>
+          <label for="tanggal">Tanggal pelayanan</label>
+          <input type="date" id="tanggal" required>
+        </div>
+        <div>
+          <label for="jenis">Jenis</label>
+          <select id="jenis">
+            <option>Khotbah</option>
+            <option>Seminar</option>
+            <option>Ibadah</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="plStatus">Status</label>
+          <select id="plStatus">
+            <option value="sudah">Sudah dilaksanakan</option>
+            <option value="sedang">Sedang dilaksanakan</option>
+            <option value="akan" selected>Akan dilaksanakan</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="tempat">Tempat pelayanan</label>
+          <input type="text" id="tempat" placeholder="Contoh: GSJA El-Roi, Grogol, Jakarta Barat" required>
+        </div>
+        <div class="full">
+          <label for="tema">Tema seminar / khotbah</label>
+          <input type="text" id="tema" placeholder="Tulis tema atau judul" required>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" id="saveBtn">Simpan</button>
+        <button type="button" class="ghost" id="cancelBtn" hidden>Batal</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="toolbar">
+    <div>
+      <label for="filterTahun" style="margin:0">Filter tahun</label>
+      <select id="filterTahun"></select>
+    </div>
+    <button class="ghost noprint" onclick="window.print()">Cetak</button>
+  </div>
+
+  <div class="rekap" id="plRekap"></div>
+  <div id="list"></div>
+
+  <section class="form-card" style="margin-top:32px">
+    <h2 id="agFormTitle">Agenda Kegiatan Lainnya</h2>
+    <form id="agForm">
+      <div class="grid">
+        <div>
+          <label for="agMulai">Mulai</label>
+          <input type="datetime-local" id="agMulai" required>
+        </div>
+        <div>
+          <label for="agBerakhir">Berakhir</label>
+          <input type="datetime-local" id="agBerakhir" required>
+        </div>
+        <div class="full">
+          <label for="agStatus">Status</label>
+          <select id="agStatus">
+            <option value="sudah">Sudah dilaksanakan</option>
+            <option value="sedang">Sedang dilaksanakan</option>
+            <option value="akan" selected>Akan dilaksanakan</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="agNama">Nama kegiatan</label>
+          <input type="text" id="agNama" placeholder="Contoh: Rapat Litbang GSJA" required>
+        </div>
+        <div class="full">
+          <label for="agTempat">Tempat kegiatan</label>
+          <input type="text" id="agTempat" placeholder="Contoh: STT SATI Malang" required>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" id="agSaveBtn">Simpan</button>
+        <button type="button" class="ghost" id="agCancelBtn" hidden>Batal</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="rekap" id="agRekap"></div>
+  <div id="agList"></div>
+</main>
+
+<script>
+const KEY = "jadwalPelayanan.v1";
+let data = JSON.parse(localStorage.getItem(KEY) || "[]");
+let editId = null;
+
+const $ = id => document.getElementById(id);
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+function fmtDate(iso){
+  return new Date(iso + "T00:00:00").toLocaleDateString("id-ID", {
+    weekday:"long", day:"numeric", month:"long", year:"numeric"
+  });
+}
+
+function renderFilter(){
+  const years = [...new Set(data.map(d => d.tanggal.slice(0,4)))].sort().reverse();
+  const sel = $("filterTahun");
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Semua tahun</option>' +
+    years.map(y => `<option value="${y}">${y}</option>`).join("");
+  sel.value = years.includes(cur) ? cur : "";
+}
+
+const PL_LABEL = { sudah: "Sudah dilaksanakan", sedang: "Sedang dilaksanakan", akan: "Akan dilaksanakan" };
+function plBadge(d){
+  const st = d.status || "akan";
+  return `<span class="badge b-${st}">${PL_LABEL[st]}</span>`;
+}
+
+function render(){
+  renderFilter();
+
+  const counts = { sudah: 0, sedang: 0, akan: 0 };
+  data.forEach(d => { counts[d.status || "akan"]++; });
+  $("plRekap").innerHTML = `
+    <div><b>${data.length}</b><small>Total</small></div>
+    <div><b>${counts.sudah}</b><small>Sudah</small></div>
+    <div><b>${counts.sedang}</b><small>Sedang</small></div>
+    <div><b>${counts.akan}</b><small>Akan</small></div>`;
+
+  const f = $("filterTahun").value;
+  const list = data
+    .filter(d => !f || d.tanggal.startsWith(f))
+    .sort((a,b) => a.tanggal.localeCompare(b.tanggal));
+
+  if(!list.length){
+    $("list").innerHTML = '<div class="empty">Belum ada jadwal.</div>';
+    return;
+  }
+
+  $("list").innerHTML = list.map(d => `
+    <div class="item">
+      <div class="year">
+        <b>${esc(d.tanggal.slice(0,4))}</b>
+        <span>${esc(d.jenis)}</span>
+      </div>
+      <div>
+        <p class="tema">${esc(d.tema)}</p>
+        <div class="meta">
+          📅 ${esc(fmtDate(d.tanggal))}<br>
+          📍 ${esc(d.tempat)}<br>
+          ${plBadge(d)}
+        </div>
+      </div>
+      <div class="btns noprint">
+        <button class="ghost" onclick="edit('${d.id}')">Ubah</button>
+        <button class="danger" onclick="del('${d.id}')">Hapus</button>
+      </div>
+    </div>`).join("");
+}
+
+function resetForm(){
+  $("form").reset();
+  editId = null;
+  $("formTitle").textContent = "Tambah Jadwal";
+  $("saveBtn").textContent = "Simpan";
+  $("cancelBtn").hidden = true;
+}
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const item = {
+    tanggal: $("tanggal").value,
+    jenis: $("jenis").value,
+    status: $("plStatus").value,
+    tempat: $("tempat").value.trim(),
+    tema: $("tema").value.trim()
+  };
+  if(!item.tanggal || !item.tempat || !item.tema) return;
+
+  if(editId){
+    data = data.map(d => d.id === editId ? { ...d, ...item } : d);
+  } else {
+    data.push({ id: String(Date.now()), ...item });
+  }
+  save();
+  resetForm();
+  render();
+});
+
+$("cancelBtn").addEventListener("click", resetForm);
+$("filterTahun").addEventListener("change", render);
+
+function edit(id){
+  const d = data.find(x => x.id === id);
+  if(!d) return;
+  editId = id;
+  $("tanggal").value = d.tanggal;
+  $("jenis").value = d.jenis;
+  $("plStatus").value = d.status || "akan";
+  $("tempat").value = d.tempat;
+  $("tema").value = d.tema;
+  $("formTitle").textContent = "Ubah Jadwal";
+  $("saveBtn").textContent = "Perbarui";
+  $("cancelBtn").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function del(id){
+  if(!confirm("Hapus jadwal ini?")) return;
+  data = data.filter(x => x.id !== id);
+  save();
+  if(editId === id) resetForm();
+  render();
+}
+
+/* ===== Agenda Kegiatan Lainnya ===== */
+const AG_KEY = "agendaKegiatan.v1";
+let agenda = JSON.parse(localStorage.getItem(AG_KEY) || "[]")
+  .map(d => d.mulai ? d : { ...d, mulai: d.tanggal + "T00:00", berakhir: d.tanggal + "T23:59" });
+let agEditId = null;
+
+function agSave(){ localStorage.setItem(AG_KEY, JSON.stringify(agenda)); }
+
+function fmtDateTime(iso){
+  return new Date(iso).toLocaleString("id-ID", {
+    weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"
+  });
+}
+const AG_LABEL = { sudah: "Sudah dilaksanakan", sedang: "Sedang dilaksanakan", akan: "Akan dilaksanakan" };
+function agBadge(d){
+  const st = d.status || "akan";
+  return `<span class="badge b-${st}">${AG_LABEL[st]}</span>`;
+}
+
+function agRender(){
+  const list = [...agenda].sort((a,b) => a.mulai.localeCompare(b.mulai));
+
+  const counts = { sudah: 0, sedang: 0, akan: 0 };
+  agenda.forEach(d => { counts[d.status || "akan"]++; });
+  $("agRekap").innerHTML = `
+    <div><b>${agenda.length}</b><small>Total</small></div>
+    <div><b>${counts.sudah}</b><small>Sudah</small></div>
+    <div><b>${counts.sedang}</b><small>Sedang</small></div>
+    <div><b>${counts.akan}</b><small>Akan</small></div>`;
+
+  if(!list.length){
+    $("agList").innerHTML = '<div class="empty">Belum ada agenda kegiatan.</div>';
+    return;
+  }
+  $("agList").innerHTML = list.map(d => `
+    <div class="item">
+      <div class="year">
+        <b>${esc(d.mulai.slice(0,4))}</b>
+        <span>Kegiatan</span>
+      </div>
+      <div>
+        <p class="tema">${esc(d.nama)}</p>
+        <div class="meta">
+          🕘 Mulai: ${esc(fmtDateTime(d.mulai))}<br>
+          🕓 Berakhir: ${esc(fmtDateTime(d.berakhir))}<br>
+          📍 ${esc(d.tempat)}<br>
+          ${agBadge(d)}
+        </div>
+      </div>
+      <div class="btns noprint">
+        <button class="ghost" onclick="agEdit('${d.id}')">Ubah</button>
+        <button class="danger" onclick="agDel('${d.id}')">Hapus</button>
+      </div>
+    </div>`).join("");
+}
+
+function agResetForm(){
+  $("agForm").reset();
+  agEditId = null;
+  $("agFormTitle").textContent = "Agenda Kegiatan Lainnya";
+  $("agSaveBtn").textContent = "Simpan";
+  $("agCancelBtn").hidden = true;
+}
+
+$("agForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const item = {
+    mulai: $("agMulai").value,
+    berakhir: $("agBerakhir").value,
+    status: $("agStatus").value,
+    nama: $("agNama").value.trim(),
+    tempat: $("agTempat").value.trim()
+  };
+  if(!item.mulai || !item.berakhir || !item.nama || !item.tempat) return;
+  if(item.berakhir < item.mulai){
+    alert("Waktu berakhir harus sama atau setelah waktu mulai.");
+    return;
+  }
+
+  if(agEditId){
+    agenda = agenda.map(d => d.id === agEditId ? { ...d, ...item } : d);
+  } else {
+    agenda.push({ id: String(Date.now()), ...item });
+  }
+  agSave();
+  agResetForm();
+  agRender();
+});
+
+$("agCancelBtn").addEventListener("click", agResetForm);
+
+function agEdit(id){
+  const d = agenda.find(x => x.id === id);
+  if(!d) return;
+  agEditId = id;
+  $("agMulai").value = d.mulai;
+  $("agBerakhir").value = d.berakhir;
+  $("agNama").value = d.nama;
+  $("agTempat").value = d.tempat;
+  $("agStatus").value = d.status || "akan";
+  $("agFormTitle").textContent = "Ubah Agenda Kegiatan";
+  $("agSaveBtn").textContent = "Perbarui";
+  $("agCancelBtn").hidden = false;
+  $("agFormTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function agDel(id){
+  if(!confirm("Hapus agenda kegiatan ini?")) return;
+  agenda = agenda.filter(x => x.id !== id);
+  agSave();
+  if(agEditId === id) agResetForm();
+  agRender();
+}
+
+render();
+agRender();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
