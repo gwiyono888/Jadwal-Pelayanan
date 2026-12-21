@@ -1,5 +1,5 @@
-const CACHE = 'jadwal-pelayanan-v1';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'jadwal-pelayanan-v2';
+const FILES = ['./', './index.html', './manifest.json', './icon-192_3.png', './icon-512_3.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

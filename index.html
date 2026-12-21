@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jadwal Pelayanan</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192_3.png">
+<link rel="apple-touch-icon" href="icon-192_3.png">
 <meta name="theme-color" content="#15151a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -214,6 +214,24 @@ button.danger:hover{background:#2a1716}
   .meta,.rekap small{color:#333}
   .year{background:#7a2420}
 }
+</style>
+<style>
+/* ===== Latar hitam-merah khas GSJA El-Roi ===== */
+body{
+  background:
+    radial-gradient(760px 460px at 92% -6%, rgba(200,71,63,.30), transparent 62%),
+    radial-gradient(620px 420px at -4% 108%, rgba(142,43,39,.26), transparent 60%),
+    linear-gradient(180deg,#151517 0%,#0b0b0d 58%,#0b0b0d 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;right:-60px;bottom:-30px;width:min(560px,90vw);height:min(560px,70vh);
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23c8473f'/><stop offset='1' stop-color='%235a1d1a'/></linearGradient></defs><g fill='url(%23g)' opacity='.55'><path d='M0 400V200L40 170V400Z'/><path d='M60 400V140L140 80V400Z'/><path d='M160 400V60L200 30V400Z'/><path d='M220 400V120L300 60V400Z'/><path d='M320 400V130L400 80V400Z'/></g><rect x='0' y='240' width='400' height='18' fill='%230b0b0d' opacity='.85'/></svg>") right bottom / contain no-repeat;
+  opacity:.9;pointer-events:none;z-index:0
+}
+header,main{position:relative;z-index:1}
+@media print{ body::before{display:none} }
 </style>
 </head>
 <body>
